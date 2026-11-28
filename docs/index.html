@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>东方角色性格测试 ― 你最像幻想乡的哪位角色？</title>
+<meta name="description" content="36 题、16 种性格类型、137 位角色。通过 MBTI 风格的非官方同人性格测试，找到与你最相似的东方 Project 角色，也可以了解契合度高的角色和同类型的伙伴。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="东方角色性格测试">
+<meta property="og:title" content="东方角色性格测试 ― 你最像幻想乡的哪位角色？">
+<meta property="og:description" content="36 题、16 种性格类型、137 位角色。找到与你最相似的东方 Project 角色，也可体验仅需 5 题的极速模式。">
+<meta property="og:image" content="https://renko6626.github.io/th-char/img/og/site.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://renko6626.github.io/th-char/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#cf2f6b">
+<link rel="stylesheet" href="style.css?v=zh-cn-20261128">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/" aria-label="返回首页">
+    <span class="brand-mark" aria-hidden="true">东</span>
+    <span class="brand-text">东方角色<wbr>性格测试</span>
+  </a>
+  <nav class="top-nav">
+    <a href="#/zukan">角色图鉴</a>
+  </nav>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="foot">
+  <p>
+    本测试为个人制作的非官方同人作品，遵循<a href="https://touhou-project.news/guideline/" target="_blank" rel="noopener">东方 Project 二次创作指南</a>。
+    本测试借用 16 种性格类型的概念，仅供娱乐，并非正式的 MBTI® 测评。
+  </p>
+  <p>
+    公开版使用原创文字角色卡，不包含原版插画。原版插画作者：
+    <a href="https://x.com/socha1980" target="_blank" rel="noopener">粗茶</a>
+    ／ 性格参考：
+    <a href="https://dic.pixiv.net/a/%E6%9D%B1%E6%96%B9Project%E3%81%AE%E7%99%BB%E5%A0%B4%E4%BA%BA%E7%89%A9" target="_blank" rel="noopener">pixiv 百科《东方 Project 登场人物》</a>
+    （角色介绍根据各篇条目整理而成）
+  </p>
+  <p>
+    原作者： <a href="https://x.com/nishikawa_huton" target="_blank" rel="noopener">@nishikawa_huton</a>
+    ／ 角色相关文章： <a href="https://touhougarakuta.com/index_interview/weekly_tohochara/" target="_blank" rel="noopener">东方我乐多丛志《周刊东方角色》</a>
+  </p>
+  <p class="tech">简体中文本地化版本 ／ <a href="https://nishikawa251.github.io/touhou-seikaku-shindan/" target="_blank" rel="noopener">日文原版网站</a> ／ 使用无需外部依赖的 HTML、CSS 和 JavaScript 开发。原版访问统计不代表本站统计数据。</p>
+</footer>
+
+<dialog id="detail" class="detail" aria-label="角色详情"></dialog>
+<dialog id="quiz-settings" class="quiz-settings detail" aria-labelledby="quiz-settings-title">
+  <form method="dialog">
+    <p class="eyebrow">测试设置</p>
+    <h2 id="quiz-settings-title">要开启剧透模式吗？</h2>
+    <p class="note">开启后，答题时可以看到每个选项对应的性格维度、加分方向和预计得分。如果想凭直觉完成测试，可以关闭它。</p>
+    <label class="spoiler-setting">
+      <span><b>剧透模式</b><small>显示选项背后的性格指标</small></span>
+      <input type="checkbox" id="spoiler-mode" role="switch" checked>
+    </label>
+    <div class="quiz-settings-actions">
+      <button class="btn ghost" value="cancel">取消</button>
+      <button class="btn primary" value="start">进入测试</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>window.GOATCOUNTER_SITE = '';</script>
+<script src="data.js?v=zh-cn-20261128"></script>
+<script src="logic.js?v=zh-cn-20261128"></script>
+<script src="app.js?v=zh-cn-20261128"></script>
+</body>
+</html>

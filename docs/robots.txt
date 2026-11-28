@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://renko6626.github.io/th-char/sitemap.xml

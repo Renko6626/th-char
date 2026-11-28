@@ -1,0 +1,8 @@
+*.log
+
+.claude/
+node_modules/
+Thumbs.db
+.DS_Store
+.yomiyasu/
+tools/.goatcounter-token
