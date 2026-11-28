@@ -63,6 +63,17 @@ for (const seed of [0, 42, 123456]) {
   }
 }
 console.log('剧透模式：全部普通选项和极速模式样本的预览评分验证通过');
+for (const seed of [null, 0, 42]) {
+  const answers = seed === null ? initial : initial.slice(0, L.QUICK_COUNT);
+  const vec = seed === null ? L.score(answers) : L.quickScore(answers, seed).vec;
+  const expected = L.spread(L.match(vec, chars), vec);
+  const ranking = L.previewRanking(answers, chars, seed);
+  assert.equal(ranking.type, expected.type);
+  assert.equal(ranking.top[0].c.id, expected.best.id);
+  assert.equal(ranking.top[0].d, expected.d);
+  assert.equal(new Set(ranking.top.map(r => r.c.id)).size, 5);
+}
+console.log('剧透模式：实时 MBTI 和 Top 5 首位与实际匹配一致');
 
 // 軸ごとの設問数と向きのバランス
 for (const a of L.AXES) {

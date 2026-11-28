@@ -80,23 +80,21 @@ def paragraph(draw, text, x, y, width, height, size, color):
 
 
 def portrait(id, size):
-    # 公开版只生成原创文字卡片，不需要或读取原版插画。
-    c = BY_ID[id]
-    scale = 2
-    w, h = 200 * scale, 250 * scale
-    image = Image.new("RGBA", (w, h), c["soft"])
+    # 极简文字占位卡：只显示角色全名，不使用原版插画。
+    name = BY_ID[id]["name"]
+    w, h = 400, 500
+    image = Image.new("RGBA", (w, h), WHITE)
     d = ImageDraw.Draw(image)
-    color = c["color"]
-    d.rounded_rectangle((10, 10, w - 11, h - 11), 24, outline=color, width=3)
-    d.ellipse((100, 34, 300, 234), outline=color, width=3)
-    d.ellipse((122, 56, 278, 212), fill=color)
-    short = c["name"][:2]
-    d.text((200, 134), short, font=fit(short, 64, 138, True), fill=WHITE, anchor="mm")
-    d.text((200, 270), c["mbti"], font=font(46, True), fill=color, anchor="mm")
-    lines = wrap(c["name"], font(30, True), w - 64)
+    size_px = 88
+    lines = wrap(name, font(size_px, True), w - 32)
+    while len(lines) > 3:
+        size_px -= 2
+        lines = wrap(name, font(size_px, True), w - 32)
+    f = font(size_px, True)
+    step = round(size_px * 1.25)
     for i, line in enumerate(lines):
-        d.text((200, 330 + 38 * i), line, font=font(30, True), fill=INK, anchor="mm")
-    d.text((200, 455), "角色 · 性格", font=font(22), fill=MUTED, anchor="mm")
+        d.text((w / 2, h / 2 + (i - (len(lines) - 1) / 2) * step),
+               line, font=f, fill=INK, anchor="mm")
     return ImageOps.contain(image, size, RESAMPLE)
 
 

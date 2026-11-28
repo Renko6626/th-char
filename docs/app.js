@@ -164,7 +164,7 @@
       tile.insertAdjacentHTML('beforeend', pickBadge(tile.dataset.char));
     });
     const note = app.querySelector('#zukan-stats-note');
-    if (note) note.textContent = ` 数字代表原版测试结果占比（共 ${STATS.total.toLocaleString()} 次，截至 ${statsDate()}）。`;
+    if (note) note.textContent = `占比为原版统计（${STATS.total.toLocaleString()} 次，${statsDate()}）。`;
   }
 
   // スペルカード風のタイプ名。グループ名(知略の者たち → 知略)を冠にして 知略「型破りの仕掛け人」
@@ -182,10 +182,10 @@
   }
 
   // 折りたたみ(見出しボタン + 開閉アニメーションする中身)
-  function accordion(id, title, sub, body, cls = '', open = false) {
+  function accordion(id, title, body, cls = '', open = false) {
     return `
       <section class="acc ${cls}">
-        <button type="button" class="acc-head${open ? ' is-open' : ''}" data-toggle="${id}" aria-expanded="${open}" aria-controls="${id}"><span class="acc-title">${esc(title)}<span class="acc-arrow" aria-hidden="true">▾</span></span><span class="acc-sub">${esc(sub)}</span></button>
+        <button type="button" class="acc-head${open ? ' is-open' : ''}" data-toggle="${id}" aria-expanded="${open}" aria-controls="${id}"><span class="acc-title">${esc(title)}<span class="acc-arrow" aria-hidden="true">▾</span></span></button>
         <div class="collapse${open ? ' open' : ''}" id="${id}"><div class="collapse-inner acc-body">${body}</div></div>
       </section>`;
   }
@@ -282,7 +282,6 @@
     const has = !!c.g;
     return `
       <a class="btn garakuta" href="${has ? c.g : GARAKUTA_INDEX}" target="_blank" rel="noopener">
-        <span class="garakuta-eyebrow">来看看该角色登场的创作吧！</span>
         <span class="garakuta-title">东方我乐多丛志《周刊东方角色》${has ? `：${esc(c.name)}` : '（文章列表）'}</span>
       </a>`;
   }
@@ -338,7 +337,6 @@ ${text.detail}`)}`;
             <button type="button" class="btn ghost" data-act="copy">复制文案</button>
           </div>
           <img class="share-preview" id="share-preview" src="${shareImageSrc(c.id, '')}" alt="分享图片" loading="lazy">
-          <p class="note">在 X、Discord、LINE 等平台发布链接时，将显示带简洁版图片的卡片。详细版可通过“分享图片”或“保存图片”附在动态中。${isQuickShare() ? '极速模式的分享卡片和保存图片均带有“极速模式”印章。' : ''}</p>
         </div>
       </div>`;
   }
@@ -450,14 +448,12 @@ ${text.detail}`)}`;
       <section class="hero">
         <h1>你最像幻想乡的<br>哪位角色？</h1>
         <p class="lede">回答 ${L.QUESTIONS.length} 道问题，通过 16 种性格类型和 4 个次级维度分析你的性格，从 <strong>${CHARS.length} 位</strong>东方角色中找出与你最相似的人。</p>
-        <p class="note update">原版 11 月 28 日更新（v1.1.3）：调整了匹配算法。即使多数回答为“比较同意”，也能减少结果集中在同一类型的少数角色上的情况，匹配度最高的角色将优先出现。结果可能与之前不同。</p>
         <div class="cta">
           <button type="button" class="btn primary" data-act="start">${inProgress ? '重新开始' : '开始测试'}</button>
           ${inProgress ? '<button type="button" class="btn" data-act="resume">继续测试</button>' : ''}
           ${hasResult ? '<a class="btn" href="#/result">查看上次结果</a>' : ''}
           <a class="btn ghost" href="#/zukan">查看角色图鉴</a>
         </div>
-        <p class="hint">大约需要 5 分钟。无需反复思考，跟着直觉回答即可。</p>
         <div class="dopa">
           <div class="dopa-text">
             <b>极速模式</b>
@@ -537,7 +533,7 @@ ${text.detail}`)}`;
         </div>
         <h1 class="question" id="q-text">${esc(q.text)}</h1>
         <details class="impact-panel"${showImpact ? ' open' : ''}>
-          <summary><span>剧透模式</span><small>了解选项如何影响性格得分</small></summary>
+          <summary>剧透模式</summary>
           <div class="impact-body">
             <div class="impact-heading"><b>${axis.main ? '基础维度' : '次级维度'}</b><span>${axisName(axis.negLabel, axis.neg)} ↔ ${axisName(axis.posLabel, axis.pos)}</span></div>
             <div class="impact-axis">
@@ -553,7 +549,7 @@ ${text.detail}`)}`;
               <span><i class="impact-legend current"></i>当前：<b>${currentLabel}</b></span>
               <span><i class="impact-legend next"></i><span id="impact-label">停留在选项上查看预览</span></span>
             </div>
-            <p class="note impact-note">${quick ? '极速模式中，本题决定此维度的数值；选择中立时由骰子决定。' : '原始加分按本轴题目总数归一化，未作答按 0 计。预览不会改变答案。'}</p>
+            <div class="impact-ranking" id="impact-ranking" aria-live="polite"></div>
           </div>
         </details>
         <div class="choices" role="radiogroup" aria-labelledby="q-text">
@@ -573,12 +569,22 @@ ${text.detail}`)}`;
     const details = quiz.querySelector('.impact-panel');
     const nextDot = quiz.querySelector('#impact-next');
     const previewLabel = quiz.querySelector('#impact-label');
+    const ranking = quiz.querySelector('#impact-ranking');
     const preview = value => {
       const i = L.CHOICES.findIndex(c => c.value === value);
       const item = previews[i];
       nextDot.hidden = !item || item.next === null;
       if (item && item.next !== null) nextDot.style.left = pct(item.next);
       previewLabel.textContent = item ? `选择后：${scoreLabel(item.next)}` : '停留在选项上查看预览';
+      const nextAnswers = answers.slice();
+      if (item) nextAnswers[qIndex] = value;
+      const hasAnswer = nextAnswers.some(v => typeof v === 'number');
+      const result = hasAnswer ? L.previewRanking(nextAnswers, CHARS, quick ? seed : null) : null;
+      const heading = item && value !== answers[qIndex] ? '选择后预计 MBTI' : '当前预计 MBTI';
+      ranking.innerHTML = `<p class="impact-rank-title">${heading}：<b>${result?.type || '—'}</b>${result?.pattern.includes('?') ? ` <small>（当前轴向 ${result.pattern}）</small>` : ''}</p>
+        <p class="impact-rank-sub">Top 5 相似角色</p>
+        <ol class="impact-rank-list">${result ? result.top.map(({ c, d }) => `<li><span>${esc(c.name)}</span><b>${L.similarity(d)}%</b></li>`).join('') : '<li><span>待作答</span><b>—</b></li>'.repeat(5)}</ol>
+        <p class="note impact-note">${quick ? '未答及中立维度由骰子决定。' : '未答按 0 计，优先匹配当前轴向。'}</p>`;
     };
     details.addEventListener('toggle', () => {
       if (!details.isConnected) return;
@@ -628,7 +634,7 @@ ${text.detail}`)}`;
     track(`mode/${quick ? 'quick' : 'full'}`, quick ? '极速模式' : '36题', true);
     const diceLabels = dice.map(i => `${L.AXES[i].negLabel}/${L.AXES[i].posLabel}`);
     app.innerHTML = `
-      ${quick ? `<p class="dopa-banner"><b>极速模式判定</b>通过随机抽取的 ${L.QUICK_COUNT} 道问题得出结果，纯属娱乐！${diceLabels.length ? `<small>骰子决定的维度： ${diceLabels.join('、')}</small>` : ''}</p>` : ''}
+      ${quick ? `<p class="dopa-banner"><b>极速模式判定</b>仅供娱乐。${diceLabels.length ? `<small>骰子决定的维度： ${diceLabels.join('、')}</small>` : ''}</p>` : ''}
       <section class="result spell-card g-${t.group}" data-type="${r.type}">
         <p class="spell">${spellName(r.type)}<small>${r.type}</small></p>
         <div class="result-head">
@@ -645,7 +651,7 @@ ${text.detail}`)}`;
         <div class="hero-actions">
           ${sharePanel(c, text)}
         </div>
-        ${accordion('acc-more', '进一步了解角色', '登场作品、性格类型、百科和周刊东方角色', `
+        ${accordion('acc-more', '进一步了解角色', `
           ${worksLine(c)}
           <p class="type-blurb"><b>${r.type}「${t.name}」</b> ${t.blurb}</p>
           <p class="more"><a href="${c.url}" target="_blank" rel="noopener">在 pixiv 百科阅读「${esc(c.name)}」条目</a></p>
@@ -657,7 +663,6 @@ ${text.detail}`)}`;
         <p class="legend"><span class="axis-dot user inline"></span>你 <span class="axis-dot chara inline"></span>${esc(c.name)}${dice.length ? ` <span class="axis-dot user dice inline">${DICE_SVG}</span>骰子决定的维度` : ''}</p>
         <div class="axes">${axisRows(user, c.v, dice)}</div>
         <p class="subtype">你的次级特征 ${subTags(user) || '<span class="tag sub">中立</span>'}</p>
-        ${quick ? `<p class="note">极速模式每次随机选取 ${L.QUICK_COUNT} 题，未回答的维度和回答为“中立”的维度均由骰子决定。</p>` : ''}
       </section>
 
       <section class="panel plain compat">
@@ -679,12 +684,12 @@ ${text.detail}`)}`;
             <span class="pair-role">${good[0].c.mbti} · ${esc(L.TYPES[good[0].c.mbti].name)}</span>
           </button>
         </div>
-        <p class="note">直觉/感觉维度相似，外向/内向、思考/情感、计划/随性及 4 个次级维度越互补的角色，契合度越高。这里寻找的是能弥补彼此不足的伙伴。</p>
+        <p class="note">直觉/感觉相似，其余维度互补，契合度更高。</p>
         <p class="sub-head">其他契合度高的角色</p>
         <div class="tiles small">${good.slice(1).map(mm => charTile(mm.c, `<span class="tile-sim">${mm.c.mbti} · 契合度 ${L.similarity(mm.d)}%</span>`)).join('')}</div>
       </section>
 
-      ${accordion('acc-near', '其他相似角色', `同类型（${r.type}）的伙伴、其他类型的相似角色`, `
+      ${accordion('acc-near', '其他相似角色', `
           ${mates.length ? `
           <h3>同类型（${r.type}）的伙伴</h3>
           <div class="tiles small">${mates.map(mm => charTile(mm.c, `<span class="tile-sim">${L.similarity(mm.d)}%</span>`)).join('')}</div>` : ''}
@@ -710,7 +715,6 @@ ${text.detail}`)}`;
     const mates = CHARS.filter(x => x.mbti === c.mbti && x.id !== c.id).slice(0, 8);
     app.innerHTML = `
       <section class="result g-${t.group}">
-        <p class="eyebrow">分享的测试结果</p>
         ${charHead(c, c.mbti, `
             <p class="result-pre">测试者最像的角色是</p>
             <h1>${esc(c.name)}</h1>
@@ -740,9 +744,8 @@ ${text.detail}`)}`;
     const groups = ['NT', 'NF', 'SJ', 'SP'];
     app.innerHTML = `
       <section class="zukan-head">
-        <p class="eyebrow">角色图鉴</p>
         <h1>16 种类型与 ${CHARS.length} 位角色</h1>
-        <p class="lede">点击角色即可查看性格介绍和 8 个维度的特征。<span id="zukan-stats-note"></span></p>
+        <p class="note" id="zukan-stats-note"></p>
         <label class="search"><span class="sr">按名字搜索</span><input type="search" id="zukan-q" placeholder="按名字搜索（例如：灵梦）" autocomplete="off"></label>
       </section>
       ${groups.map(g => `

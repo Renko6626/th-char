@@ -265,7 +265,18 @@
       .sort((a, b) => a.d - b.d || (a.c.id < b.c.id ? -1 : 1));
   }
 
-  const api = { AXES, QUESTIONS, CHOICES, TYPES, TYPE_ORDER, GROUPS, QUICK_COUNT, quickPick, plainText, score, previewAnswer, quickScore, typeOf, distance, similarity, stretch, match, spread, SPREAD_MARGIN, partnerVec, compat };
+  // 用当前答案运行原匹配算法；优先列出符合当前基础轴方向的候选。
+  function previewRanking(answers, chars, seed = null) {
+    const vec = seed === null ? score(answers) : quickScore(answers, seed).vec;
+    const r = spread(match(vec, chars), vec);
+    const fits = c => vec.slice(0, 4).every((v, i) => v === 0 || (v > 0) === (c.v[i] > 0));
+    const rest = [...r.sameType, ...r.others].sort((a, b) =>
+      Number(fits(b.c)) - Number(fits(a.c)) || a.d - b.d || a.c.id.localeCompare(b.c.id));
+    const pattern = AXES.slice(0, 4).map((a, i) => vec[i] === 0 ? '?' : vec[i] > 0 ? a.pos : a.neg).join('');
+    return { type: r.type, pattern, top: [{ c: r.best, d: r.d }, ...rest].slice(0, 5) };
+  }
+
+  const api = { AXES, QUESTIONS, CHOICES, TYPES, TYPE_ORDER, GROUPS, QUICK_COUNT, quickPick, plainText, score, previewAnswer, previewRanking, quickScore, typeOf, distance, similarity, stretch, match, spread, SPREAD_MARGIN, partnerVec, compat };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TohoLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);
